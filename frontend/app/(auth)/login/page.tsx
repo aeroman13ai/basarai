@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Check, Eye, EyeOff, ImagePlus, KeyRound, Palette } from 'lucide-react'
 import { isClerkAPIResponseError } from '@clerk/nextjs/errors'
@@ -32,7 +31,6 @@ function clerkMessage(err: unknown): string {
 }
 
 export default function LoginPage() {
-  const router = useRouter()
   const { isLoaded, signIn, setActive } = useSignIn()
   const [method, setMethod] = useState<LoginMethod>('password')
   const [email, setEmail] = useState('')
@@ -63,8 +61,9 @@ export default function LoginPage() {
       })
       if (result.status === 'complete' && result.createdSessionId) {
         await setActive({ session: result.createdSessionId })
-        router.push('/brands')
-        router.refresh()
+        // Full page load: setActive already triggers router.refresh(), and a
+        // client-side push racing it can leave the user on this page.
+        window.location.assign('/brands')
         return
       }
       setError('Unable to complete sign-in. Please try again.')
@@ -111,8 +110,9 @@ export default function LoginPage() {
         attempt.createdSessionId
       ) {
         await setActive({ session: attempt.createdSessionId })
-        router.push('/brands')
-        router.refresh()
+        // Full page load: setActive already triggers router.refresh(), and a
+        // client-side push racing it can leave the user on this page.
+        window.location.assign('/brands')
         return
       }
 

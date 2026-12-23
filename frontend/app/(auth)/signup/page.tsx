@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, Check, ImagePlus, KeyRound, Palette } from 'lucide-react'
 import { isClerkAPIResponseError } from '@clerk/nextjs/errors'
@@ -29,7 +28,6 @@ function clerkMessage(err: unknown): string {
 }
 
 export default function SignUpPage() {
-  const router = useRouter()
   const { isLoaded, signUp, setActive } = useSignUp()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -73,8 +71,9 @@ export default function SignUpPage() {
         attempt.createdSessionId
       ) {
         await setActive({ session: attempt.createdSessionId })
-        router.push('/brands')
-        router.refresh()
+        // Full page load: setActive already triggers router.refresh(), and a
+        // client-side push racing it can leave the user on this page.
+        window.location.assign('/brands')
       }
     } catch (err) {
       setSuccess(false)
