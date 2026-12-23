@@ -39,6 +39,14 @@ cp backend/.env.example backend/.env
 cp frontend/.env.local.example frontend/.env.local
 ```
 
+Then run the setup wizard, which opens each dashboard page and fills in both files (on Windows, use Git Bash):
+
+```bash
+bash scripts/fill-env.sh
+```
+
+Or fill them in by hand:
+
 Edit **`backend/.env`** — fill in Supabase and Clerk values:
 
 ```bash
